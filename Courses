@@ -1,0 +1,103 @@
+using CoursesApi.Data;
+using CoursesApi.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+ 
+namespace CoursesApi.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CoursesController : ControllerBase
+    {
+        private readonly AppDbContext _context;
+ 
+        public CoursesController(AppDbContext context)
+        {
+            _context = context;
+        }
+ 
+        [HttpGet]
+        public async Task<ActionResult<List<Course>>> get()
+        {
+            var courses = await _context.Courses.ToListAsync();
+ 
+            if (courses.Count == 0)
+                return NotFound();
+ 
+            return Ok(courses);
+        }
+ 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<Course>> getById(int id)
+        {
+            var course = await _context.Courses.FindAsync(id);
+ 
+            if (course == null)
+                return NotFound();
+ 
+            return Ok(course);
+        }
+ 
+        [HttpGet("byname/{name}")]
+        public async Task<ActionResult<Course>> couseByName(string name)
+        {
+            var course = await _context.Courses
+                .FirstOrDefaultAsync(c => c.Crs_name == name);
+ 
+            if (course == null)
+                return NotFound();
+ 
+            return Ok(course);
+        }
+ 
+        [HttpPost]
+        public async Task<ActionResult> post([FromBody] Course? course)
+        {
+            if (course == null)
+                return BadRequest();
+ 
+            course.Id = 0;
+ 
+            _context.Courses.Add(course);
+            await _context.SaveChangesAsync();
+ 
+            return CreatedAtAction(nameof(getById), new { id = course.Id }, course);
+        }
+ 
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult> put(int id, [FromBody] Course course)
+        {
+            if (id != course.Id)
+                return BadRequest();
+ 
+            var existing = await _context.Courses.FindAsync(id);
+ 
+            if (existing == null)
+                return NotFound();
+ 
+            existing.Crs_name = course.Crs_name;
+            existing.Crs_desc = course.Crs_desc;
+            existing.Duration = course.Duration;
+ 
+            await _context.SaveChangesAsync();
+ 
+            return NoContent();
+        }
+ 
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult<List<Course>>> deleteCourse(int id)
+        {
+            var course = await _context.Courses.FindAsync(id);
+ 
+            if (course == null)
+                return NotFound();
+ 
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync();
+ 
+            var remaining = await _context.Courses.ToListAsync();
+            return Ok(remaining);
+        }
+    }
+}
+ 
