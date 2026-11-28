@@ -1,0 +1,23 @@
+using CoursesApi.Models;
+using Microsoft.EntityFrameworkCore;
+ 
+namespace CoursesApi.Data
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+ 
+        public DbSet<Course> Courses { get; set; }
+ 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+ 
+            modelBuilder.Entity<Course>().HasData(
+                new Course { Id = 1, Crs_name = "C#",           Crs_desc = "C# programming fundamentals and OOP", Duration = 40 },
+                new Course { Id = 2, Crs_name = "SQL Server",   Crs_desc = "Database design and T-SQL queries",   Duration = 30 },
+                new Course { Id = 3, Crs_name = "ASP.NET Core", Crs_desc = "Building web apps and Web APIs",      Duration = 50 }
+            );
+        }
+    }
+}
